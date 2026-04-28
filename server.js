@@ -5,8 +5,7 @@ const app = express();
 app.use(cors());
 
 // ============================================================
-//  רשימת מוצרים - 155 מוצרים אמיתיים עם מחירים מגוונים
-//  כל סופר זול במוצרים שונים - מציג תחרות אמיתית
+//  Product List
 // ============================================================
 const products = [
   { id: "1", title: "ביצים L 12 יחידות", category: "ביצים ודגנים", quantity: "12 יח'", prices: { shufersal: 24.5, ramiLevy: 22.9, victory: 21.5, yohananof: 23.9, carrefour: 27.5, tivTaam: 22.9 } },
@@ -166,7 +165,7 @@ const products = [
   { id: "155", title: "גלידה שוקולד", category: "חטיפים ומתוקים", quantity: "1 ליטר", prices: { shufersal: 19.9, ramiLevy: 19.9, victory: 18.9, yohananof: 18.9, carrefour: 22.9, tivTaam: 18.9 } }
 ];
 
-// מיפוי שמות חנויות לעברית
+//  tore Name Mapping to Hebrew
 const STORE_NAMES = {
   shufersal: "שופרסל",
   ramiLevy: "רמי לוי",
@@ -176,7 +175,7 @@ const STORE_NAMES = {
   tivTaam: "טיב טעם"
 };
 
-// המרת מוצר לפורמט שמתאים לאפליקציה
+// Transforming Product Data into an App-Compatible Format
 function toApiFormat(product) {
   return {
     id: product.id,
@@ -202,7 +201,7 @@ function toApiFormat(product) {
 //  Endpoints
 // ============================================================
 
-// דף הבית - מציג מידע על ה-API
+// Home route - returns API info
 app.get("/", (req, res) => {
   res.json({
     name: "Shoply API",
@@ -218,16 +217,16 @@ app.get("/", (req, res) => {
   });
 });
 
-// כל המוצרים - עם סינון וחיפוש
+ // All products - with filtering and search
 app.get("/products", (req, res) => {
   let result = products.map(toApiFormat);
 
-  // סינון לפי קטגוריה
+  //  Filter by category
   if (req.query.category) {
     result = result.filter(p => p.category === req.query.category);
   }
 
-  // חיפוש לפי שם
+  // Search by name
   if (req.query.search) {
     const search = req.query.search.toLowerCase();
     result = result.filter(p => p.title.toLowerCase().includes(search));
@@ -236,7 +235,7 @@ app.get("/products", (req, res) => {
   res.json(result);
 });
 
-// מוצר לפי id
+// Product by ID
 app.get("/products/:id", (req, res) => {
   const product = products.find(p => p.id === req.params.id);
   if (!product) {
@@ -245,14 +244,14 @@ app.get("/products/:id", (req, res) => {
   res.json(toApiFormat(product));
 });
 
-// רשימת קטגוריות
+// Category list
 app.get("/categories", (req, res) => {
   const categories = [...new Set(products.map(p => p.category))];
   res.json(categories);
 });
 
 // ============================================================
-//  הפעלת השרת
+//   Start the server
 // ============================================================
 const PORT = process.env.PORT || 3000;
 
